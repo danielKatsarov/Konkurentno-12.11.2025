@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Nishki_zad
+{
+    internal class Program
+    {
+        static void Calculation()
+        {
+            int result = 0;
+            Thread.Sleep(500);
+
+            for (int i = 1; i <= 10; i++)
+            {
+                result += i * 2;
+            }
+
+            Console.WriteLine($"{Thread.CurrentThread.Name} calculaated result: {result}");
+        }
+        static void PrintThreadInformation()
+        {
+            Thread t = Thread.CurrentThread;
+            Console.WriteLine($"{Thread.CurrentThread.Name} is background: {t.IsBackground}");
+            Console.WriteLine($"{Thread.CurrentThread.Name} priority: {t.Priority}");
+            Console.WriteLine($"{Thread.CurrentThread.Name} state: {t.ThreadState}");
+        }
+
+        static void Main(string[] args)
+        {
+            Thread[] threads = new Thread[4];
+
+            for (int i = 0; i < threads.Length; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    threads[i] = new Thread(Calculation)
+                    {
+                        IsBackground = true,
+                        Name = $"Thread_{i}"
+                    };
+                }
+                else 
+                {
+                    threads[i] = new Thread(PrintThreadInformation)
+                    {
+                        IsBackground = false,
+                        Name = $"Thread_{i}"
+                    };
+                }
+
+                switch (i)
+                {
+                    case 0:
+                        threads[i].Priority = ThreadPriority.Lowest;
+                        break;
+                    case 1:
+                        threads[i].Priority = ThreadPriority.BelowNormal;
+                        break;
+                    case 2:
+                        threads[i].Priority = ThreadPriority.Normal;
+                        break;
+                    case 3:
+                        threads[i].Priority = ThreadPriority.AboveNormal;
+                        break;
+                }
+            }
+
+            foreach (var t in threads)
+            {
+                t.Start();
+            }
+            foreach (var t in threads)
+            {
+                t.Join();
+            }
+        }
+    }
+}
